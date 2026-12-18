@@ -203,8 +203,8 @@ Scope {
 
             ControlCenter {
                 id: controlCenterModule
-                x: parent.width - batteryModule.baseWidth - contentRow.gap - (baseWidth / 2) - (implicitWidth / 2)
-                baseWidth: (workspacesModule.baseWidth + resourcesModule.baseWidth) - (Theme.sizes.barModuleBaseHeight)
+                // Centered on the icons, but kept inside the screen when expanded.
+                x: Math.min(parent.width - batteryModule.baseWidth - contentRow.gap - (baseWidth / 2) - (implicitWidth / 2), parent.width - implicitWidth - contentRow.margin)
                 compactBar: rootSurface.compactBar
             }
 

@@ -9,6 +9,7 @@ import "../../../lib/ColorUtils.js" as ColorUtils
 import "../../../lib/FileUtils.js" as FileUtils
 
 BasePage {
+    horizontalNav: true
     id: root
     placeHolder: "Search wallpapers..."
     currentItemPrimaryActionName: "Set Wallpaper"

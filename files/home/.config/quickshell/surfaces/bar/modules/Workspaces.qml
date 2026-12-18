@@ -18,19 +18,21 @@ BarModule {
     readonly property int workspaceIndicatorWidth: Theme.sizes.barModuleBaseHeight - workspaceIndicatorOuterGap
 
     readonly property var sortedWorkspaces: Hyprland.workspaces.values.filter(ws => ws?.monitor?.id === Hyprland.focusedMonitor?.id).filter(ws => ws?.id >= 1).sort((a, b) => a?.id - b?.id)
-    readonly property int focusedIndex: sortedWorkspaces.findIndex(ws => ws.focused)
-    readonly property int currentGroup: focusedIndex >= 0 ? Math.floor(focusedIndex / workspacesToShow) : 0
+    // Slots map to real workspace IDs (slot "2" is always workspace 2), not to list positions.
+    readonly property int focusedId: Hyprland.focusedMonitor?.activeWorkspace?.id ?? Hyprland.focusedWorkspace?.id ?? -1
+    readonly property int currentGroup: focusedId >= 1 ? Math.floor((focusedId - 1) / workspacesToShow) : 0
     readonly property int groupStart: currentGroup * workspacesToShow
-    readonly property var currentGroupWorkspaces: sortedWorkspaces.slice(groupStart, groupStart + workspacesToShow)
-    readonly property int localFocusedIndex: focusedIndex >= 0 ? focusedIndex - groupStart : -1
+    readonly property int localFocusedIndex: focusedId >= 1 ? focusedId - 1 - groupStart : -1
     readonly property int focusIndicatorX: localFocusedIndex >= 0 ? (workspaceIndicatorOuterGap / 2) + localFocusedIndex * (workspaceIndicatorWidth + workspaceIndicatorSpacing) : (workspaceIndicatorOuterGap / 2)
 
     readonly property var paddedGroupWorkspaces: {
-        const arr = currentGroupWorkspaces.slice();
-        while (arr.length < workspacesToShow)
-            arr.push({
+        const arr = [];
+        for (let i = 0; i < workspacesToShow; i++) {
+            const id = groupStart + i + 1;
+            arr.push(sortedWorkspaces.find(ws => ws.id === id) ?? {
                 _isPadding: true
             });
+        }
         return arr;
     }
 

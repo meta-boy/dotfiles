@@ -9,6 +9,7 @@ import qs.surfaces.launcher.pages.components
 import "../../../lib/ColorUtils.js" as ColorUtils
 
 BasePage {
+    horizontalNav: true
     id: root
 
     placeHolder: "Search photos on Unsplash..."

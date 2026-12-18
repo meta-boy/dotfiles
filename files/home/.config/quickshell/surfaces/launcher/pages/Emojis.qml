@@ -11,6 +11,7 @@ import "../../../lib/ColorUtils.js" as ColorUtils
 import "../../../store/Emojis.js" as Emojis
 
 BasePage {
+    horizontalNav: true
     id: root
     placeHolder: "Search emojis..."
     currentItemPrimaryActionName: "Copy Emoji"

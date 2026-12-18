@@ -83,7 +83,7 @@ Item {
         ClockText {
             id: timeText
             Layout.fillHeight: true
-            text: Qt.formatDateTime(ClockService.systemClock.date, "hh:mm")
+            text: Qt.formatDateTime(ClockService.systemClock.date, "h:mm AP")
             font.pixelSize: Theme.fontPixelSizes.giant - 34
             font.weight: Font.Bold
         }

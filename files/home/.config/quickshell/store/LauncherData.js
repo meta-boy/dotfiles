@@ -3,7 +3,6 @@
 const pages = [
     { id: "page.01", name: "Clipboard", desc: "Browse clipboard history", icon: "content_paste", iconType: "material", page: "clipboard" },
     { id: "page.02", name: "Wallpaper", desc: "Change the desktop wallpaper", icon: "image", iconType: "material", page: "wallpaper" },
-    { id: "page.03", name: "Wallhaven", desc: "Browse online Wallhaven wallpapers", icon: "image", iconType: "material", page: "wallhaven" },
     { id: "page.04", name: "Files", desc: "Browse and search files", icon: "folder", iconType: "material", page: "files" },
     { id: "page.05", name: "Keybinds", desc: "View Hyprland keybinds", icon: "keyboard", iconType: "material", page: "keybinds" },
     { id: "page.06", name: "Calculator", desc: "Calculator powered by Qalculate!", icon: "function", iconType: "material", page: "calculator" },

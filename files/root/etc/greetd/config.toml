@@ -2,5 +2,5 @@
 vt = 1
 
 [default_session]
-command = "/home/bnsplit/.config/quickshell/greeter/greeter.sh"
+command = "/home/source/.config/quickshell/greeter/greeter.sh"
 user = "greeter"

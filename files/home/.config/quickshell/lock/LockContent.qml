@@ -130,7 +130,7 @@ WlSessionLock {
                         StyledText {
                             id: time
                             font.pixelSize: 116
-                            text: Qt.formatDateTime(ClockService.systemClock.date, "hh:mm")
+                            text: Qt.formatDateTime(ClockService.systemClock.date, "h:mm AP")
                             renderType: Text.NativeRendering
                             font.weight: Font.Bold
                             font.family: Theme.fontFamilies.outfit

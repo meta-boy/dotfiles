@@ -122,14 +122,20 @@ PanelWindow {
                 if (root.currentPage)
                     root.currentPage.previousItem();
                 event.accepted = true;
-            // } else if (event.key === Qt.Key_Up) {
-            //     if (root.currentPage)
-            //         root.currentPage.upItem();
-            //     event.accepted = true;
-            // } else if (event.key === Qt.Key_Down) {
-            //     if (root.currentPage)
-            //         root.currentPage.downItem();
-            //     event.accepted = true;
+            } else if (event.key === Qt.Key_Up) {
+                if (root.currentPage)
+                    root.currentPage.upItem();
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Down) {
+                if (root.currentPage)
+                    root.currentPage.downItem();
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Left && root.currentPage && root.currentPage.horizontalNav) {
+                root.currentPage.leftItem();
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Right && root.currentPage && root.currentPage.horizontalNav) {
+                root.currentPage.rightItem();
+                event.accepted = true;
             // } else if (event.key === Qt.Key_Left) {
             //     if (root.currentPage)
             //         root.currentPage.leftItem();

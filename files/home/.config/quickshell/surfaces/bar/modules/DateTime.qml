@@ -30,7 +30,7 @@ BarModule {
         StyledText {
             id: dateTimeText
             anchors.centerIn: parent
-            text: Qt.formatDateTime(ClockService.systemClock.date, "ddd, MMM dd  hh:mm:ss")
+            text: Qt.formatDateTime(ClockService.systemClock.date, "ddd, MMM dd  h:mm AP")
             font.weight: Font.DemiBold
             font.pixelSize: Theme.fontPixelSizes.datetime
             font.family: Theme.fontFamilies.text
@@ -345,7 +345,7 @@ BarModule {
                             required property var modelData
                             required property int index
 
-                            readonly property string timeLabel: modelData.allDay ? "All day" : Qt.formatDateTime(new Date(modelData.startEpoch * 1000), "hh:mm")
+                            readonly property string timeLabel: modelData.allDay ? "All day" : Qt.formatDateTime(new Date(modelData.startEpoch * 1000), "h:mm AP")
                             readonly property string metaLabel: [modelData.calendarName, modelData.location].filter(value => value).join(" · ")
 
                             width: eventList.width

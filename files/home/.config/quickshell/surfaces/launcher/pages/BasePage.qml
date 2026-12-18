@@ -32,6 +32,9 @@ Item {
     function onShown() {
     }
 
+    // grid pages set this so Left/Right arrows move the selection
+    property bool horizontalNav: false
+
     function nextItem() {
         if (navTarget)
             navTarget.moveNext();

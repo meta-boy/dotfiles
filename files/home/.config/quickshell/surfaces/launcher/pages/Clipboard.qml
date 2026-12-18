@@ -13,6 +13,7 @@ import "../../../lib/ColorUtils.js" as ColorUtils
 import "../../../lib/StringUtils.js" as StringUtils
 
 BasePage {
+    horizontalNav: true
     id: root
     navTarget: layout
     placeHolder: "Type to filter clipboard entries..."

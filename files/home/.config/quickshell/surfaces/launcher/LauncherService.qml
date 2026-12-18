@@ -62,7 +62,6 @@ Singleton {
             "emojis": emojisComponent,
             "tasks": tasksComponent,
             "monitors": monitorsComponent,
-            "wallhaven": wallhavenComponent,
             "unsplash": unsplashComponent,
             "commands": commandsComponent
         };
@@ -408,11 +407,6 @@ Singleton {
     Component {
         id: monitorsComponent
         Monitors {}
-    }
-
-    Component {
-        id: wallhavenComponent
-        Wallhaven {}
     }
 
     Component {

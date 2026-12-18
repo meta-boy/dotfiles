@@ -2,7 +2,7 @@ hl.env("XCURSOR_THEME", "Bibata-Modern-Ice")
 hl.env("XCURSOR_SIZE", "24")
 
 hl.on("hyprland.start", function()
-	hl.exec_cmd("/usr/bin/quickshell -p /home/bnsplit/.config/quickshell/Greeter.qml")
+	hl.exec_cmd("/usr/bin/quickshell -p /home/source/.config/quickshell/Greeter.qml")
 end)
 
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl s 5%+"), { repeating = true })

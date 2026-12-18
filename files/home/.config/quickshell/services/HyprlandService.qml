@@ -52,6 +52,11 @@ Singleton {
                 Hyprland.refreshToplevels();
             }
 
+            if (["workspace", "workspacev2", "focusedmon", "focusedmonv2", "createworkspace", "createworkspacev2", "destroyworkspace", "destroyworkspacev2"].includes(e.name)) {
+                Hyprland.refreshWorkspaces();
+                Hyprland.refreshMonitors();
+            }
+
             if (e.name === "monitoradded") {
                 MonitorService.fetchMonitors();
                 GlobalIpc.popup.showInfo(`Monitor added <b>${e.data}<\b>`, "", 5000);

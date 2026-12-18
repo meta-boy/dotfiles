@@ -150,7 +150,7 @@ Singleton {
             return;
         checkerProcess.accumulated = [];
         if (sync)
-            checkerProcess.exec(["sh", "-c", "sudo pacman -Sy > /dev/null && yay -Qu"]);
+            checkerProcess.exec(["sh", "-c", "checkupdates 2>/dev/null; yay -Qua 2>/dev/null; true"]);
         else
             checkerProcess.exec(["yay", "-Qu"]);
     }

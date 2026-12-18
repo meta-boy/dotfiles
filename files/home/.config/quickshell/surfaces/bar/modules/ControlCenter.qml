@@ -14,7 +14,9 @@ BarModule {
     enableClickToExpand: false
     expandedWidth: 520
     expandedHeight: 634
-    baseWidth: ControlCenterService.model.count * (Theme.sizes.barModuleBaseHeight + 4.8)
+    // Space between the icons and the ends of the pill.
+    readonly property real sidePadding: 8
+    baseWidth: ControlCenterService.model.count * (Theme.sizes.barModuleBaseHeight + 4.8) + sidePadding * 2
     onIsExpandedChanged: {
         if (isExpanded) {
             ControlCenterService._syncBarModel();
@@ -28,6 +30,8 @@ BarModule {
             id: barListView
             anchors.fill: parent
             anchors.margins: 2
+            anchors.leftMargin: 2 + root.sidePadding
+            anchors.rightMargin: 2 + root.sidePadding
             orientation: ListView.Horizontal
             spacing: (width - (count * height)) / (count - 1)
             model: ControlCenterService.model
@@ -46,13 +50,6 @@ BarModule {
                 running: true
                 repeat: false
                 onTriggered: barListView.highlightMoveDuration = Theme.animations.duration.slower
-            }
-
-            highlight: StyledRectangle {
-                width: barListView.height
-                height: barListView.height
-                baseRadius: height / 2
-                color: ColorUtils.transparentize(Theme.colors.color8, 0.60)
             }
 
             moveDisplaced: Transition {
@@ -82,7 +79,7 @@ BarModule {
 
                 width: barListView.height
                 height: barListView.height
-                opacity: active || isCurrentItem ? 1.0 : 0.35
+                opacity: active ? 1.0 : 0.35
 
                 Behavior on opacity {
                     NumberAnimation {
@@ -99,15 +96,6 @@ BarModule {
                     baseRadius: height / 2
                     color: "transparent"
 
-                    StyledRectangle {
-                        visible: barIconDelegate.isCurrentItem
-                        anchors.fill: parent
-                        baseRadius: parent.radius
-                        color: "transparent"
-                        border.width: 1
-                        border.color: ColorUtils.transparentize(Theme.colors.white, 0.10)
-                    }
-
                     Behavior on color {
                         ColorAnimation {
                             duration: Theme.animations.duration.slower
@@ -118,7 +106,7 @@ BarModule {
 
                 MaterialSymbol {
                     anchors.centerIn: parent
-                    color: barIconDelegate.isCurrentItem && !barIconDelegate.active ? Theme.colors.color12 : ControlCenterService.activeColorFor(barIconDelegate.moduleId)
+                    color: ControlCenterService.activeColorFor(barIconDelegate.moduleId)
                     iconName: ControlCenterService.statusIconFor(barIconDelegate.moduleId)
                     filled: ControlCenterService.filledStateFor(barIconDelegate.moduleId)
                 }

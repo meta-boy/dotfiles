@@ -32,6 +32,9 @@ CACHE_DIR="$HOME/.cache/bnsplit"
 WALLS_DIR="$HOME/Pictures/Wallpapers"
 WEBP_CACHE="$CACHE_DIR/wallpaper-webps"
 STATE_DIR="$HOME/.local/state/bnsplit"
+CURRENT_FILE="$STATE_DIR/current-wallpaper"
+LIMINE_IMG="$CACHE_DIR/wallpaper-limine.jpg"
+DEFAULT_WALL="$HOME/.config/quickshell/assets/default-wallpaper"
 
 mkdir -p "$WEBP_CACHE" "$STATE_DIR"
 
@@ -81,7 +84,13 @@ fi
 # ========================
 # Wallpaper Selection
 # ========================
-if [[ "$1" == "--random" ]]; then
+if [[ "$1" == "--restore" ]]; then
+  # Re-apply the last wallpaper (used at login when Quickshell lost its state)
+  WALL=""
+  [[ -f "$CURRENT_FILE" ]] && read -r WALL <"$CURRENT_FILE"
+  [[ -n "$WALL" && -f "$WALL" ]] || WALL="$CACHE_DIR/wallpaper"
+  [[ -f "$WALL" ]] || WALL="$DEFAULT_WALL"
+elif [[ "$1" == "--random" ]]; then
   WALL=$(find "$WALLS_DIR" -type f ! -name '.*' \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -iname '*.bmp' -o -iname '*.webp' \) | shuf -n 1)
 elif [[ "$1" == "--select" ]]; then
   WALL=$(zenity --title="select_wallpaper" --file-selection --filename="$WALLS_DIR/" --file-filter="Images | *.png *.jpg *.jpeg *.gif *.bmp *.webp")
@@ -143,6 +152,21 @@ process_wallpaper() {
 # Wallpaper Processing
 # ========================
 process_wallpaper "$WALL" "$WALL_HASH"
+
+# ========================
+# Persist selection (independent of Quickshell's data.json)
+# ========================
+printf '%s\n' "$WALL" >"$CURRENT_FILE.tmp" && mv -f "$CURRENT_FILE.tmp" "$CURRENT_FILE"
+
+# ========================
+# Limine bootloader image (JPEG; copied to /boot by limine-wallpaper-sync.path)
+# ========================
+update_limine_image() {
+  local tmp="$LIMINE_IMG.tmp.jpg"
+  magick "$CACHE_DIR/wallpaper-webp[0]" -strip -quality 90 "$tmp" 2>/dev/null || return
+  if cmp -s "$tmp" "$LIMINE_IMG"; then rm -f "$tmp"; else mv -f "$tmp" "$LIMINE_IMG"; fi
+}
+update_limine_image &
 
 # ========================
 # Quickshell

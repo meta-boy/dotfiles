@@ -86,11 +86,6 @@ Singleton {
         onPressed: root.launchMode("wallpaper")
     }
     QsShortcut {
-        name: "launcher-wallhaven"
-        description: "Open launcher on wallhaven"
-        onPressed: root.launchMode("wallhaven")
-    }
-    QsShortcut {
         name: "launcher-keybinds"
         description: "Open launcher on keybinds"
         onPressed: root.launchMode("keybinds")

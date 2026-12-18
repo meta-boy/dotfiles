@@ -21,6 +21,7 @@ Singleton {
             hasPage: true,
             isAlias: false,
             aliasOf: "",
+            showInBar: true,
             expandedIcon: "android_wifi_4_bar"
         },
         {
@@ -31,6 +32,7 @@ Singleton {
             hasPage: true,
             isAlias: false,
             aliasOf: "",
+            showInBar: false,
             expandedIcon: "bluetooth"
         },
         {
@@ -41,6 +43,7 @@ Singleton {
             hasPage: true,
             isAlias: false,
             aliasOf: "",
+            showInBar: true,
             expandedIcon: "volume_up"
         },
         {
@@ -51,6 +54,7 @@ Singleton {
             hasPage: true,
             isAlias: true,
             aliasOf: "audioOutput",
+            showInBar: false,
             expandedIcon: "mic"
         },
         {
@@ -61,6 +65,7 @@ Singleton {
             hasPage: true,
             isAlias: false,
             aliasOf: "",
+            showInBar: false,
             expandedIcon: "notifications"
         },
         {
@@ -71,6 +76,7 @@ Singleton {
             hasPage: true,
             isAlias: false,
             aliasOf: "",
+            showInBar: false,
             expandedIcon: "wb_sunny"
         },
         {
@@ -81,6 +87,7 @@ Singleton {
             hasPage: true,
             isAlias: false,
             aliasOf: "",
+            showInBar: false,
             expandedIcon: "deployed_code_update"
         },
         {
@@ -91,6 +98,7 @@ Singleton {
             hasPage: true,
             isAlias: false,
             aliasOf: "",
+            showInBar: false,
             expandedIcon: "widgets"
         },
         {
@@ -101,6 +109,7 @@ Singleton {
             hasPage: true,
             isAlias: false,
             aliasOf: "",
+            showInBar: false,
             expandedIcon: "colorize"
         },
         {
@@ -111,6 +120,7 @@ Singleton {
             hasPage: true,
             isAlias: false,
             aliasOf: "",
+            showInBar: false,
             expandedIcon: "schedule"
         },
         {
@@ -121,6 +131,7 @@ Singleton {
             hasPage: true,
             isAlias: false,
             aliasOf: "",
+            showInBar: false,
             expandedIcon: "moon_stars"
         },
         {
@@ -131,6 +142,7 @@ Singleton {
             hasPage: false,
             isAlias: false,
             aliasOf: "",
+            showInBar: false,
             expandedIcon: "videocam"
         },
         {
@@ -141,7 +153,19 @@ Singleton {
             hasPage: false,
             isAlias: false,
             aliasOf: "",
+            showInBar: false,
             expandedIcon: PowerProfilesService.materialSymbol
+        },
+        {
+            id: "more",
+            name: "More",
+            priority: 0,
+            interactive: true,
+            hasPage: false,
+            isAlias: false,
+            aliasOf: "",
+            showInBar: true,
+            expandedIcon: "apps"
         }
     ]
 
@@ -216,8 +240,14 @@ Singleton {
 
     onCurrentBarIndexChanged: GlobalCache.controlCenterBarIndex = currentBarIndex
 
+    // Pages whose icon is not in the bar are reached through the "more" icon.
     function _updateCurrentBarIndex() {
-        currentBarIndex = _barModelIndexOf(expandableModules[currentExpandableIndex]?.id ?? "");
+        const current = expandableModules[currentExpandableIndex];
+        if (!current) {
+            currentBarIndex = -1;
+            return;
+        }
+        currentBarIndex = _barModelIndexOf(current.showInBar ? current.id : "more");
     }
 
     Component.onCompleted: {
@@ -266,6 +296,7 @@ Singleton {
     function activeColorFor(id) {
         switch (id) {
         case "recording":
+        case "more":
             return GlobalData.isRecording ? Theme.colors.error : Theme.colors.white;
         default:
             return Theme.colors.white;
@@ -309,6 +340,8 @@ Singleton {
             return GlobalData.isRecording ? "videocam" : "videocam_off";
         case "systray":
             return "widgets";
+        case "more":
+            return "apps";
         default:
             return "";
         }
@@ -320,7 +353,13 @@ Singleton {
             Quickshell.execDetached(["sh", "-c", `${Paths.screenRecordScript} stop quickshell notif`]);
         }
 
-        const targetId = (def && def.aliasOf) ? def.aliasOf : id;
+        let targetId = (def && def.aliasOf) ? def.aliasOf : id;
+        if (id === "more") {
+            // Reopen the last hidden page used, or the first hidden page.
+            const current = expandableModules[currentExpandableIndex];
+            const firstHidden = expandableModules.find(m => !m.showInBar);
+            targetId = current && !current.showInBar ? current.id : (firstHidden?.id ?? "");
+        }
         const idx = expandableModules.findIndex(m => m.id === targetId);
         if (idx !== -1) {
             currentExpandableIndex = idx;
@@ -338,7 +377,7 @@ Singleton {
     readonly property alias model: barModel
 
     function _buildBarModel() {
-        const sorted = _sortedDefs();
+        const sorted = _sortedDefs().filter(d => d.showInBar);
         barModel.clear();
         for (const def of sorted)
             barModel.append({
@@ -366,7 +405,7 @@ Singleton {
     }
 
     function _syncBarModel() {
-        const sorted = _sortedDefs();
+        const sorted = _sortedDefs().filter(d => d.showInBar);
         for (let i = 0; i < sorted.length; i++) {
             const id = sorted[i].id;
             const curPos = _barModelIndexOf(id);
@@ -389,16 +428,9 @@ Singleton {
         }
     }
 
-    // Tabbable (hasPage && !isAlias) definitions in the current bar order.
+    // Tabbable (hasPage && !isAlias) definitions, including those hidden from the bar.
     function _expandedFromBar() {
-        const out = [];
-        for (let i = 0; i < barModel.count; i++) {
-            const id = barModel.get(i).moduleId;
-            const def = moduleDefs.find(m => m.id === id);
-            if (def && def.hasPage && !def.isAlias)
-                out.push(def);
-        }
-        return out;
+        return _sortedDefs().filter(d => d.hasPage && !d.isAlias);
     }
 
     Connections {
