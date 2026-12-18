@@ -85,6 +85,7 @@ Singleton {
             root.locked = true;
             root.showUI = true;
             pamContext.start();
+            fprintContext.start();
             shortcutInhibitor.enabled = false;
             root.isLocking = false;
         }
@@ -130,11 +131,40 @@ Singleton {
             root.isAuthenticating = false;
             if (result === PamResult.Success) {
                 root.hasFailed = false;
+                fprintContext.abort();
                 root.unlock();
             } else {
                 root.hasFailed = true;
                 pamContext.start(); // Restart session for next attempt
             }
         }
+    }
+
+    // Fingerprint auth runs in parallel with the password prompt (see lock/pam/fprint)
+    PamContext {
+        id: fprintContext
+        configDirectory: Quickshell.shellDir + "/lock/pam"
+        config: "fprint"
+
+        onCompleted: result => {
+            if (!root.locked)
+                return;
+            if (result === PamResult.Success) {
+                root.hasFailed = false;
+                pamContext.abort();
+                root.unlock();
+                return;
+            }
+            // No match → show error. Timeout / reader unavailable → retry quietly.
+            if (result === PamResult.Failed || result === PamResult.MaxTries)
+                root.hasFailed = true;
+            fprintRetry.start();
+        }
+    }
+
+    Timer {
+        id: fprintRetry
+        interval: 1000
+        onTriggered: if (root.locked && !fprintContext.active) fprintContext.start()
     }
 }
